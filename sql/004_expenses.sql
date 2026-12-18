@@ -62,6 +62,8 @@ end $$;
 create unique index if not exists expenses_mark_uq on public.expenses (owner_id, mark) where mark is not null;
 create index if not exists expenses_date_idx on public.expenses (owner_id, doc_date desc);
 create index if not exists expense_items_exp_idx on public.expense_items (expense_id);
+create index if not exists expense_items_shop_idx on public.expense_items (shopping_item_id);
+create index if not exists expenses_member_idx on public.expenses (member_id);
 drop trigger if exists expenses_touch on public.expenses;
 create trigger expenses_touch before update on public.expenses for each row execute function public.touch_updated();
 
