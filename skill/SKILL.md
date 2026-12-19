@@ -33,6 +33,8 @@ description: Use when George asks anything about his family's health, lab result
 | shopping_items | λίστα αγορών (status: χρειάζεται / αγοράστηκε / ακυρώθηκε, best_store, best_price, link, reason) |
 | household_items | συσκευές σπιτιού (status: έχουμε / θέλουμε / σε έρευνα, εγγυήσεις) |
 | advisor_notes | δικές σου αναφορές και σημειώσεις, που εμφανίζονται στην αρχική της εφαρμογής |
+| expenses | αποδείξεις, λογαριασμοί, τιμολόγια (kind, category, store, store_vat, doc_date, total, vat, payment, due_date, paid, period_from/to, consumption + unit, account_no, mark ΜΑΡΚ, tax_relevant, qr_url ή storage_path, processed, confidence, notes) |
+| expense_items | είδη απόδειξης (name, name_clean, qty, unit, unit_price, price, category, shopping_item_id) |
 
 ## Συνηθισμένα αιτήματα
 
@@ -73,6 +75,14 @@ description: Use when George asks anything about his family's health, lab result
 **«Πώς πάει η χοληστερίνη / το σάκχαρο / …;»**: πάρε το ιστορικό από `lab_results` και τις μετρήσεις, δείξε την τάση (γράφημα όταν βοηθά) και συνδύασέ την με τη διατροφή και τη συνέπεια στα φάρμακα (`med_logs`).
 
 **Εβδομαδιαία αναφορά**: τιμές και τάσεις, συνέπεια στα φάρμακα (λήψεις / αναμενόμενες), διατροφή (μέσοι όροι και τι να αλλάξει), διάθεση και ύπνος, επόμενα ραντεβού, λίστα αγορών για την εβδομάδα. Γράψε την ως γραμμή στο `advisor_notes` με kind 'εβδομαδιαία αναφορά', ώστε να φαίνεται στην εφαρμογή.
+
+**«Διάβασε τις αποδείξεις» / έξοδα**
+- Κανονικά τις διαβάζει μόνη της η Edge Function `scan-receipt`. Έρχονται σε σένα μόνο όσες απέτυχαν (κουμπί «✨ Ανάγνωση με Claude»): `select * from expenses where processed = false;`
+- Με `qr_url`: άνοιξε τη σελίδα με WebFetch. Είναι η επίσημη ηλεκτρονική απόδειξη myDATA, με ακριβή είδη, ΦΠΑ, πληρωμή και ΜΑΡΚ. Με `storage_path`: το link φωτογραφίας της εντολής (ισχύει 24 ώρες).
+- Ενημέρωσε το `expenses` (category μία από: σούπερ μάρκετ, ρεύμα, νερό, τηλέφωνο & internet, θέρμανση, καύσιμα, υγεία, παιδί, σπίτι, φαγητό έξω, ρούχα, αυτοκίνητο, ταξίδια, άλλο· `processed = true`· `tax_relevant = true` για ιατρικά). Αν το `mark` υπάρχει ήδη σε άλλη γραμμή, μην το ξαναπεράσεις: πες το στον George.
+- Γράψε κάθε είδος στο `expense_items` με καθαρό `name_clean`. Ό,τι ταιριάζει με είδος της λίστας (`shopping_items` με status «χρειάζεται») βάλε το `shopping_item_id` και κάνε το «αγοράστηκε».
+- Λογαριασμοί (ρεύμα ZeniΘ, Telekom, νερό): `kind = 'λογαριασμός'`, `due_date`, `paid = false`, περίοδος, κατανάλωση, αριθμός παροχής. Μπορείς να τους φέρεις και από το Gmail με το PDF του παρόχου.
+- «Πόσα δώσαμε…»: άθροισε `total` ανά `category` και μήνα από το `expenses` (μόνο `processed = true`) και σύγκρινε με τον προηγούμενο μήνα.
 
 **Λίστα αγορών / τρόφιμα**: πρότεινε προϊόντα που ταιριάζουν στους στόχους κάθε μέλους, με σύντομο `reason`, και γράψε τα στο `shopping_items`. Πρόσεξε αλλεργίες και `diet_notes`. Το παιδί τρώει παιδικές μερίδες και όχι «δίαιτα».
 

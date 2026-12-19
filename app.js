@@ -5,7 +5,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sb = window.supabase.createClient(window.CFG.url, window.CFG.key);
 const BUCKET = 'health-docs';
-const APP_VERSION = '7';
+const APP_VERSION = '8';
 const S = { user: null, members: [], mid: localStorage.getItem('mid'), charts: [], seg: {} };
 
 /* ---------- σταθερές ---------- */
@@ -242,7 +242,7 @@ function editMember(m = {}) {
 }
 
 /* ---------- δρομολόγηση ---------- */
-const ROUTES = { '': home, labs, meds, log: logView, shop, settings };
+const ROUTES = { '': home, labs, meds, log: logView, shop, money, settings };
 async function route() {
   S.charts.forEach(c => c.destroy()); S.charts = [];
   const r = (location.hash.replace(/^#\/?/, '').split('/')[0]) || '';
@@ -288,6 +288,7 @@ async function home(v) {
       <button class="qbtn" data-q="mood"><span class="ic">🙂</span><span>Διάθεση</span></button>
       <button class="qbtn" data-q="meas"><span class="ic">⚖️</span><span>Μέτρηση</span></button>
       <button class="qbtn" data-q="doc"><span class="ic">📄</span><span>Εξετάσεις</span></button>
+      <button class="qbtn" data-q="rcpt"><span class="ic">🧾</span><span>Απόδειξη</span></button>
     </div>
     <h2>Τι να φάω μετά;</h2>
     <div class="card" id="nutri"><p class="sub" style="margin:0">Υπολογισμός…</p></div>
@@ -299,7 +300,7 @@ async function home(v) {
     ${notes[0] ? `<h2>Από τον σύμβουλο</h2><div class="card"><div class="title">${esc(notes[0].title)}</div>
       <div class="meta">${fmtDate(notes[0].created_at)}</div><p style="white-space:pre-wrap;margin:8px 0 0;overflow-wrap:anywhere">${esc(notes[0].body)}</p></div>` : ''}
     <button class="btn ghost wide" id="addAppt" style="margin-top:8px">＋ Νέο ραντεβού / εξέταση / εμβόλιο</button>`;
-  $$('.qbtn').forEach(b => b.onclick = () => ({ meal: addMeal, mood: addMood, meas: addMeasure, doc: addDoc })[b.dataset.q]());
+  $$('.qbtn').forEach(b => b.onclick = () => ({ meal: addMeal, mood: addMood, meas: addMeasure, doc: addDoc, rcpt: scanReceipt })[b.dataset.q]());
   bindMedChecks(v, medsL, logs);
   bindLabCards(v);
   $$('[data-appt]').forEach(c => c.onclick = () => editAppt(appts.find(a => a.id === c.dataset.appt)));
@@ -908,7 +909,7 @@ async function settings(v) {
     <h2>Με το Claude</h2>
     <div class="card"><p style="margin:0;overflow-wrap:anywhere">Σε οποιαδήποτε συζήτηση μπορείς να πεις π.χ.:</p>
       <ul style="margin:8px 0 0;padding-left:20px;color:var(--muted)"><li>«Πέρασε τις νέες εξετάσεις»</li><li>«Ανάλυσε τα σημερινά γεύματα»</li>
-      <li>«Πώς πάει η χοληστερίνη μου;»</li><li>«Φτιάξε λίστα για την εβδομάδα»</li><li>«Βρες φθηνότερα τα προϊόντα της λίστας»</li><li>«Εβδομαδιαία αναφορά»</li></ul></div>
+      <li>«Πώς πάει η χοληστερίνη μου;»</li><li>«Φτιάξε λίστα για την εβδομάδα»</li><li>«Βρες φθηνότερα τα προϊόντα της λίστας»</li><li>«Πέρασε τους λογαριασμούς ρεύματος από το Gmail»</li><li>«Πόσα δώσαμε σούπερ μάρκετ αυτόν τον μήνα;»</li><li>«Εβδομαδιαία αναφορά»</li></ul></div>
     <p class="hint">Η εφαρμογή κρατά πληροφορίες και βοηθά στην οργάνωση. Δεν αντικαθιστά τον γιατρό. Για αλλαγές σε φάρμακα ή δόσεις, μίλα πάντα πρώτα με τον γιατρό σου.</p>
     <button class="btn danger wide" id="lo" style="margin-top:12px">Αποσύνδεση</button>
     <p class="hint" style="text-align:center">Έκδοση ${APP_VERSION}</p>`;

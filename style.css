@@ -56,11 +56,11 @@ h2{font-size:17px;margin:22px 0 10px;letter-spacing:-.01em}
 .b-warn{background:var(--amber-soft);color:var(--amber)}
 .b-info{background:var(--blue-soft);color:var(--blue)}
 
-.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .qbtn{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 4px;display:flex;flex-direction:column;
   align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);text-align:center;min-width:0}
 .qbtn .ic{font-size:22px;line-height:1}
-.qbtn span:last-child{overflow-wrap:anywhere}
+.qbtn span:last-child{overflow-wrap:normal;word-break:keep-all;font-size:12px;letter-spacing:-.01em}
 
 .btn{border:0;background:var(--green);color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;min-height:44px}
 @media (prefers-color-scheme:dark){.btn{color:#0f1a16}}
